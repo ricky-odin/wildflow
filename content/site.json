@@ -1,15 +1,34 @@
 {
   "hero": {
-    "intro": "A space for women to explore, connect and play through adventure, nature and water. Small, women-only weekends in Eryri and Mid Wales, guided by Bex and Emma.",
+    "intro": "A space for women to explore, connect and play through adventure, nature and water. Small, women-only weekends in Eryri and Mid Wales, guided by Bex and Emma. #wildflow",
     "places": 12,
-    "photo": { "file": "images/sunset", "widths": [800, 1280], "width": 1280, "height": 720, "alt": "" }
+    "photo": {
+      "file": "images/sunset",
+      "widths": [
+        800,
+        1280
+      ],
+      "width": 1280,
+      "height": 720,
+      "alt": ""
+    }
   },
   "invite": {
     "text": "This is an invitation to step away from the everyday. To get outside, reconnect with nature, try new things, spend time with like-minded women and perhaps reconnect with parts of yourself that don’t always get much space in everyday life.",
     "subtext": "Over a weekend we’ll be moving, exploring and connecting with the natural world, alongside plenty of time to slow down, rest and enjoy each other’s company."
   },
   "band": {
-    "photo": { "file": "images/redwoods", "widths": [800, 1200, 2000], "width": 2000, "height": 1083, "alt": "A group of women walking among giant redwood trees in dappled autumn sunlight" },
+    "photo": {
+      "file": "images/redwoods",
+      "widths": [
+        800,
+        1200,
+        2000
+      ],
+      "width": 2000,
+      "height": 1083,
+      "alt": "A group of women walking among giant redwood trees in dappled autumn sunlight"
+    },
     "caption": "Among the giant redwoods, September 2026"
   },
   "forYou": {
@@ -63,7 +82,16 @@
         "icon": "water",
         "text": "A gentle start with guided morning movement, then down to the lake and out in canoes. We stop for a packed lunch and try some bushcraft skills before wandering back for downtime. After dinner there’s the sunset, and a fire to share intentions and reflections before bed.",
         "photos": [
-          { "file": "images/canoes", "widths": [600, 1200], "width": 1200, "height": 662, "alt": "Women in red buoyancy aids paddling rafted-up canoes across the lake" }
+          {
+            "file": "images/canoes",
+            "widths": [
+              600,
+              1200
+            ],
+            "width": 1200,
+            "height": 662,
+            "alt": "Women in red buoyancy aids paddling rafted-up canoes across the lake"
+          }
         ]
       },
       {
@@ -72,7 +100,16 @@
         "icon": "hills",
         "text": "We walk slowly into the hills, carrying just a day bag while the heavy luggage goes ahead. We find a stream to dunk in, with a hot drink afterwards, then carry on to our camp for the night. Beds made, a hot meal shared, and we fall asleep to the sound of owls.",
         "photos": [
-          { "file": "images/forest", "widths": [600, 1200], "width": 1200, "height": 846, "alt": "Two women in waterproofs making their way through a mossy, fern-filled forest" }
+          {
+            "file": "images/forest",
+            "widths": [
+              600,
+              1200
+            ],
+            "width": 1200,
+            "height": 846,
+            "alt": "Two women in waterproofs making their way through a mossy, fern-filled forest"
+          }
         ]
       },
       {
@@ -81,8 +118,26 @@
         "icon": "home",
         "text": "Breakfast, a fresh dip in the river, then warming up in a wood-fired riverside sauna. We close with a gratitude ceremony and a last lunch together, and everyone heads home with stories to tell and new friends made.",
         "photos": [
-          { "file": "images/breakfast", "widths": [480, 720], "width": 720, "height": 1280, "alt": "A breakfast spread of blueberries, raspberries, fresh fruit, seeds, honey and maple syrup" },
-          { "file": "images/river", "widths": [600, 1200], "width": 1200, "height": 846, "alt": "A clear, rocky river running beneath green trees" }
+          {
+            "file": "images/breakfast",
+            "widths": [
+              480,
+              720
+            ],
+            "width": 720,
+            "height": 1280,
+            "alt": "A breakfast spread of blueberries, raspberries, fresh fruit, seeds, honey and maple syrup"
+          },
+          {
+            "file": "images/river",
+            "widths": [
+              600,
+              1200
+            ],
+            "width": 1200,
+            "height": 846,
+            "alt": "A clear, rocky river running beneath green trees"
+          }
         ]
       }
     ]
@@ -90,15 +145,39 @@
   "who": {
     "heading": "Come on your own. Most people do.",
     "text": "Most women on our retreats book entirely solo. There’s no pressure and no experience needed. The weekend is built to help friendships form quickly around the campfire, without cliques or anything intimidating.\n\nWe aim to keep every retreat to no more than 12 women so we can get to know you properly, look after you well, and make sure everyone feels safe, supported and part of the group.",
-    "photo": { "file": "images/circle", "widths": [600, 1200], "width": 1200, "height": 643, "alt": "A circle of women chatting and laughing together on a sunny meadow" },
+    "photo": {
+      "file": "images/circle",
+      "widths": [
+        600,
+        1200
+      ],
+      "width": 1200,
+      "height": 643,
+      "alt": "A circle of women chatting and laughing together on a sunny meadow"
+    },
     "quote": "Within 24 hours I could feel every part of me relax. Whatever it was, it worked. My cup is full.",
     "quoteBy": "A guest on our May weekend in Eryri",
     "facts": [
-      { "label": "Who runs it", "text": "Bex and Emma, experienced outdoor guides who founded Wild Flow. We’re an independent, female-founded small business." },
-      { "label": "How long", "text": "Most retreats are a weekend, Friday to Sunday. Some run longer, like our four-day Explore the Elements." },
-      { "label": "Where", "text": "Eryri National Park (Snowdonia) and Mid Wales, with more places to come." },
-      { "label": "Group size", "text": "No more than 12 women per retreat." },
-      { "label": "Pace", "text": "A comfortable pace, no pressure, and a healthy level of challenge." }
+      {
+        "label": "Who runs it",
+        "text": "Bex and Emma, experienced outdoor guides who founded Wild Flow. We’re an independent, female-founded small business."
+      },
+      {
+        "label": "How long",
+        "text": "Most retreats are a weekend, Friday to Sunday. Some run longer, like our four-day Explore the Elements."
+      },
+      {
+        "label": "Where",
+        "text": "Eryri National Park (Snowdonia) and Mid Wales, with more places to come."
+      },
+      {
+        "label": "Group size",
+        "text": "No more than 12 women per retreat."
+      },
+      {
+        "label": "Pace",
+        "text": "A comfortable pace, no pressure, and a healthy level of challenge."
+      }
     ]
   },
   "quote": {
@@ -127,21 +206,58 @@
     "heading": "Questions you might have",
     "intro": "If yours isn’t here, message us. We’re happy to chat before you decide anything.",
     "items": [
-      { "question": "I’ve never done anything like this. Is that OK?", "answer": "Yes. Many women come having never been wild swimming, paddled a canoe or slept outside. Bex and Emma are experienced outdoor guides and will show you everything you need, at your own pace." },
-      { "question": "How fit do I need to be?", "answer": "Plenty of women worry about this, and the answer is: you’re fit enough. We go at a comfortable pace with no pressure, and a healthy level of challenge. If you have any worries about your fitness or health, talk to us before you book." },
-      { "question": "Is it safe?", "answer": "Safety is always key. Bex is a qualified Mountain Leader and Open Water Lifeguard, and Emma has guided groups in the outdoors her whole career. We choose swim spots with care and keep groups small so we can look after everyone." },
-      { "question": "What if I can’t afford it?", "answer": "We offer reduced and fully funded places. Message us and we’ll talk it through." },
-      { "question": "Do I have to swim in cold water?", "answer": "No. Everything is an invitation, never an expectation. Dip a toe, go all in, or stay on the bank with a hot drink. There’s zero pressure." },
-      { "question": "I’m coming on my own. Will I fit in?", "answer": "Most women book solo, so you’ll be in good company. The weekend is designed so that friendships form naturally, from the first dinner to the last campfire." },
-      { "question": "Where will I sleep?", "answer": "It depends on the retreat. On our last one we spent two nights in a cosy bunkhouse and one night sleeping out under the stars in a bivvy bag, which we provide." },
-      { "question": "Do I need special kit?", "answer": "Mostly things you already own: walking boots, waterproofs, warm layers and swimwear. We send a full kit list when you book, and if you’re missing anything, get in touch. We probably have a spare." },
-      { "question": "What’s the food like?", "answer": "Local, hearty and home-cooked, and eaten together. Let us know about any dietary needs when you get in touch." }
+      {
+        "question": "I’ve never done anything like this. Is that OK?",
+        "answer": "Yes. Many women come having never been wild swimming, paddled a canoe or slept outside. Bex and Emma are experienced outdoor guides and will show you everything you need, at your own pace."
+      },
+      {
+        "question": "How fit do I need to be?",
+        "answer": "Plenty of women worry about this, and the answer is: you’re fit enough. We go at a comfortable pace with no pressure, and a healthy level of challenge. If you have any worries about your fitness or health, talk to us before you book."
+      },
+      {
+        "question": "Is it safe?",
+        "answer": "Safety is always key. Bex is a qualified Mountain Leader and Open Water Lifeguard, and Emma has guided groups in the outdoors her whole career. We choose swim spots with care and keep groups small so we can look after everyone."
+      },
+      {
+        "question": "What if I can’t afford it?",
+        "answer": "We offer reduced and fully funded places. Message us and we’ll talk it through."
+      },
+      {
+        "question": "Do I have to swim in cold water?",
+        "answer": "No. Everything is an invitation, never an expectation. Dip a toe, go all in, or stay on the bank with a hot drink. There’s zero pressure."
+      },
+      {
+        "question": "I’m coming on my own. Will I fit in?",
+        "answer": "Most women book solo, so you’ll be in good company. The weekend is designed so that friendships form naturally, from the first dinner to the last campfire."
+      },
+      {
+        "question": "Where will I sleep?",
+        "answer": "It depends on the retreat. On our last one we spent two nights in a cosy bunkhouse and one night sleeping out under the stars in a bivvy bag, which we provide."
+      },
+      {
+        "question": "Do I need special kit?",
+        "answer": "Mostly things you already own: walking boots, waterproofs, warm layers and swimwear. We send a full kit list when you book, and if you’re missing anything, get in touch. We probably have a spare."
+      },
+      {
+        "question": "What’s the food like?",
+        "answer": "Local, hearty and home-cooked, and eaten together. Let us know about any dietary needs when you get in touch."
+      }
     ]
   },
   "register": {
     "heading": "Register your interest",
     "text": "We’re planning our next retreats in Eryri and Mid Wales. With no more than 12 places on each, the women who register first hear first. Send us a message to go on the list, or just to ask a question.",
-    "photo": { "file": "images/bell-tents", "widths": [800, 1200, 2000], "width": 2000, "height": 1128, "alt": "" },
+    "photo": {
+      "file": "images/bell-tents",
+      "widths": [
+        800,
+        1200,
+        2000
+      ],
+      "width": 2000,
+      "height": 1128,
+      "alt": ""
+    },
     "signoff": "We are so looking forward to meeting you and welcoming you to a truly beautiful part of the world.",
     "signoffBy": "Bex and Emma"
   },
