@@ -39,6 +39,8 @@ h1 { font-size: 2rem; margin: 2rem 0 .5rem; }
 code { background: #EDF0E7; padding: .05rem .3rem; border-radius: 4px; font-size: .9em; word-break: break-word; }
 
 .notice { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin-top: 1.5rem; }
+.banner { border-color: var(--gorse); background: #FFF8E6; }
+.banner-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
 .notice.error { border-color: var(--danger); color: var(--danger); }
 
 /* Sections */

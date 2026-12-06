@@ -21,26 +21,30 @@
   <main class="page">
     <section class="welcome">
       <h1>Edit your website</h1>
-      <p>Change any of the words or photos below, then press <strong>Save changes</strong> at the bottom of the screen. Your changes appear on the website about a minute later.</p>
+      <p>Change any of the words or photos below. Your changes are saved on this device as you go, so you can stop and come back later.</p>
+      <p>Nothing changes on the website until you press <strong>Publish</strong> at the bottom of the screen. It then updates about a minute later.</p>
       <details class="tips">
         <summary>Tips</summary>
         <ul>
           <li>To start a new paragraph, leave an empty line between them.</li>
           <li>To add a link, write it like this: <code>[Send us a message](#register)</code> or <code>[our Instagram](https://www.instagram.com/wearewildflow)</code>.</li>
           <li>Phone photos are fine. They’re resized for the website automatically.</li>
-          <li>Made a mistake? Just change it back and save again. Every version is kept, so nothing is ever lost.</li>
+          <li>Changed your mind before publishing? Use “Throw away my changes” when you come back, or just change things back.</li>
+          <li>Made a mistake after publishing? Change it back and publish again. Every published version is kept, so nothing is ever lost.</li>
+          <li>Drafts are kept in this browser only. To finish on another computer or phone, publish first.</li>
         </ul>
       </details>
     </section>
 
+    <div id="draft-banner" class="notice banner" role="status" hidden></div>
     <p id="status-load" class="notice">Loading your website…</p>
     <form id="editor" hidden></form>
   </main>
 
   <div class="savebar" id="savebar">
     <div class="savebar-inner">
-      <p id="save-status" role="status" aria-live="polite">No changes yet</p>
-      <button type="button" id="save" class="btn" disabled>Save changes</button>
+      <p id="save-status" role="status" aria-live="polite">Nothing to publish yet</p>
+      <button type="button" id="save" class="btn" disabled>Publish</button>
     </div>
   </div>
 

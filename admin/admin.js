@@ -172,11 +172,75 @@ function setPath(obj, path, value) {
 }
 
 function markDirty() {
-  if (state.saving) return;
   state.dirty = true;
-  setStatus('You have unsaved changes', 'dirty');
-  $('#save').disabled = false;
+  if (!state.saving) {
+    setStatus('Saving your draft on this device…', 'dirty');
+    $('#save').disabled = false;
+  }
+  scheduleDraftSave();
 }
+
+// ---------- drafts (kept on this device until published) ----------
+// IndexedDB rather than localStorage so photos (a few MB) fit too.
+const DRAFT_DB = 'wildflow-admin';
+const DRAFT_STORE = 'drafts';
+const DRAFT_KEY = 'current';
+let draftTimer = null;
+let draftsWork = true;
+
+function draftDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DRAFT_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(DRAFT_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function draftOp(mode, fn) {
+  const db = await draftDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(DRAFT_STORE, mode);
+      const req = fn(tx.objectStore(DRAFT_STORE));
+      tx.oncomplete = () => resolve(req?.result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+const draftGet = () => draftOp('readonly', (s) => s.get(DRAFT_KEY)).catch(() => null);
+const draftDelete = () => draftOp('readwrite', (s) => s.delete(DRAFT_KEY)).catch(() => {});
+
+function scheduleDraftSave() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(writeDraft, 600);
+}
+
+async function writeDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = null;
+  if (!state.dirty || !state.content) return;
+  const used = usedUploads(state.content);
+  const files = Object.fromEntries([...pendingFiles].filter(([p]) => used.has(p)));
+  try {
+    await draftOp('readwrite', (s) => s.put({ content: state.content, baseSha: state.sha, files, savedAt: Date.now() }, DRAFT_KEY));
+    draftsWork = true;
+  } catch {
+    draftsWork = false;
+  }
+  if (!state.saving && state.dirty) showDraftStatus();
+}
+
+function showDraftStatus(savedAt = Date.now()) {
+  const when = new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  setStatus(draftsWork
+    ? `Draft saved on this device at ${when}. Not on the website yet.`
+    : 'You have changes that aren’t on the website yet. Publish before closing this page.', 'dirty');
+}
+
+const fmtWhen = (t) => new Date(t).toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' });
 
 function setStatus(html, kind = '') {
   $('#save-status').innerHTML = html;
@@ -467,27 +531,91 @@ async function api(method, body) {
   }
   let data = {};
   try { data = await res.json(); } catch { /* login page or network error */ }
-  if (res.status === 401 || res.redirected) throw Object.assign(new Error('Your login has expired. Please reload the page to sign in again.'), { auth: true });
+  if (res.status === 401 || res.redirected) throw Object.assign(new Error('Your login has expired. Your changes are kept on this device: reload this page to sign in again, then press Publish.'), { auth: true });
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { conflict: data.conflict });
   return data;
 }
 
+// Put a saved draft back into the editor, including photos not yet published.
+function restoreDraft(draft, sha) {
+  state.content = draft.content;
+  state.sha = sha;
+  state.dirty = true;
+  for (const [path, data] of Object.entries(draft.files || {})) pendingFiles.set(path, data);
+  (function walk(v) {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (v && typeof v === 'object') {
+      if (typeof v.file === 'string' && Array.isArray(v.widths)) {
+        const ext = v.ext === 'jpg' ? 'jpg' : 'webp';
+        const data = pendingFiles.get(`${v.file}-${Math.max(...v.widths)}.${ext}`);
+        if (data) previews.set(v.file, `data:image/${ext === 'jpg' ? 'jpeg' : 'webp'};base64,${data}`);
+      }
+      Object.values(v).forEach(walk);
+    }
+  })(state.content);
+}
+
+async function discardDraft() {
+  if (!confirm('Throw away all changes that haven’t been published? The website stays as it is.')) return;
+  clearTimeout(draftTimer);
+  state.dirty = false;
+  await draftDelete();
+  location.reload();
+}
+
+function draftBanner(html, buttons) {
+  const n = $('#draft-banner');
+  n.innerHTML = html;
+  const row = el('div', { className: 'banner-actions' });
+  for (const [label, cls, fn] of buttons) {
+    const b = el('button', { type: 'button', className: cls, textContent: label });
+    b.onclick = fn;
+    row.append(b);
+  }
+  n.append(row);
+  n.hidden = false;
+}
+
 async function load() {
+  let live;
   try {
-    const { content, sha } = await api('GET');
-    state.content = content;
-    state.sha = sha;
+    live = await api('GET');
   } catch (err) {
     const n = $('#status-load');
     n.className = 'notice error';
     n.textContent = err.message;
     return;
   }
+  state.content = live.content;
+  state.sha = live.sha;
+
+  const draft = await draftGet();
+  if (draft?.content && draft.baseSha === live.sha) {
+    // Picking up where they left off: restore straight away.
+    restoreDraft(draft, live.sha);
+    buildForm();
+    showDraftStatus(draft.savedAt);
+    $('#save').disabled = false;
+    draftBanner(`<strong>Welcome back.</strong> Your unpublished changes from ${fmtWhen(draft.savedAt)} are here. Press <strong>Publish</strong> when you’re ready.`,
+      [['Throw away my changes', 'btn-small danger', discardDraft]]);
+  } else if (draft?.content) {
+    // The website changed since this draft began (e.g. Ricky edited it).
+    buildForm();
+    draftBanner(`<strong>You have unpublished changes from ${fmtWhen(draft.savedAt)}</strong>, but the website has been updated since then. Keeping your changes will replace that update when you publish.`, [
+      ['Keep my changes', 'btn-small', () => { restoreDraft(draft, live.sha); buildForm(); showDraftStatus(draft.savedAt); $('#save').disabled = false; $('#draft-banner').hidden = true; }],
+      ['Throw them away', 'btn-small danger', async () => { await draftDelete(); $('#draft-banner').hidden = true; }],
+    ]);
+  } else {
+    buildForm();
+  }
+}
+
+function buildForm() {
   const form = $('#editor');
   form.replaceChildren(...SECTIONS.map((s, i) => el('details', { className: 'section', open: i === 0 },
     el('summary', {}, el('div', {}, el('h2', { textContent: s.title }), el('p', { className: 'hint', textContent: s.hint }))),
     el('div', { className: 'section-body' }, s.fields.map((f) => renderField(state.content, f))))));
-  form.addEventListener('submit', (e) => e.preventDefault());
+  form.onsubmit = (e) => e.preventDefault();
   $('#status-load').hidden = true;
   form.hidden = false;
 }
@@ -502,26 +630,40 @@ async function save() {
       Object.values(v).forEach(walk);
     }
   })([state.content.band, state.content.who, state.content.weekend]);
-  if (missingAlt.length && !confirm('One of your new photos has no description. Save anyway?')) return;
+  if (missingAlt.length && !confirm('One of your new photos has no description. Publish anyway?')) return;
 
+  await writeDraft(); // make sure the latest typing is kept if publishing fails
   state.saving = true;
   $('#save').disabled = true;
-  setStatus('Saving…');
+  setStatus('Publishing…');
   const used = usedUploads(state.content);
   const images = [...pendingFiles].filter(([p]) => used.has(p)).map(([path, data]) => ({ path, data }));
+  const sent = JSON.stringify(state.content);
   try {
     const { commit, sha } = await api('PUT', { content: state.content, sha: state.sha, images });
     state.sha = sha;
-    state.dirty = false;
-    pendingFiles.clear();
-    document.querySelectorAll('.photo-actions .badge, .field > .busy').forEach((n) => { n.textContent = ''; });
     state.saving = false;
-    setStatus('Saved. Publishing to the website, usually about a minute…');
-    waitUntilLive(commit);
+    for (const i of images) pendingFiles.delete(i.path);
+    document.querySelectorAll('.photo-actions .badge, .field > .busy').forEach((n) => { n.textContent = ''; });
+    $('#draft-banner').hidden = true;
+    if (JSON.stringify(state.content) === sent) {
+      state.dirty = false;
+      clearTimeout(draftTimer);
+      await draftDelete();
+      setStatus('Published. Updating the website, usually about a minute…');
+      waitUntilLive(commit);
+    } else {
+      // They kept typing while it published: keep that newer work as a draft.
+      $('#save').disabled = false;
+      await writeDraft();
+    }
   } catch (err) {
     state.saving = false;
     $('#save').disabled = false;
-    setStatus(err.message, 'error');
+    const msg = err.conflict
+      ? 'The website was changed somewhere else while you were editing. Your changes are kept on this device: reload this page and you’ll be asked what to do.'
+      : `${err.message} Your changes are still saved on this device.`;
+    setStatus(msg, 'error');
   }
 }
 
@@ -538,15 +680,19 @@ async function waitUntilLive(commit) {
       }
     } catch { /* keep waiting */ }
   }
-  if (!state.dirty) setStatus('Saved. The website is taking longer than usual to update. Check again in a few minutes.');
+  if (!state.dirty) setStatus('Published. The website is taking longer than usual to update. Check again in a few minutes.');
 }
 
 $('#save').addEventListener('click', save);
+// Drafts are kept on the device, so leaving is safe, unless a publish is mid-way,
+// the last keystrokes haven't been stored yet, or this browser can't store drafts.
 window.addEventListener('beforeunload', (e) => {
-  if (state.dirty || state.saving) { e.preventDefault(); e.returnValue = ''; }
+  if (state.saving || draftTimer || (state.dirty && !draftsWork)) { e.preventDefault(); e.returnValue = ''; }
 });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') writeDraft(); });
+window.addEventListener('pagehide', () => writeDraft());
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (state.dirty) save(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); writeDraft(); }
 });
 
 load();
