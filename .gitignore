@@ -1,2 +1,6 @@
 WALES/
 .serena/
+dist/
+node_modules/
+.dev.vars
+.wrangler/

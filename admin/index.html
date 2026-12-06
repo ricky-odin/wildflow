@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Edit website | Wild Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <p class="wordmark">wild flow</p>
+      <a class="view-site" href="/" target="_blank" rel="noopener">View the website ↗</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="welcome">
+      <h1>Edit your website</h1>
+      <p>Change any of the words or photos below, then press <strong>Save changes</strong> at the bottom of the screen. Your changes appear on the website about a minute later.</p>
+      <details class="tips">
+        <summary>Tips</summary>
+        <ul>
+          <li>To start a new paragraph, leave an empty line between them.</li>
+          <li>To add a link, write it like this: <code>[Send us a message](#register)</code> or <code>[our Instagram](https://www.instagram.com/wearewildflow)</code>.</li>
+          <li>Phone photos are fine. They’re resized for the website automatically.</li>
+          <li>Made a mistake? Just change it back and save again. Every version is kept, so nothing is ever lost.</li>
+        </ul>
+      </details>
+    </section>
+
+    <p id="status-load" class="notice">Loading your website…</p>
+    <form id="editor" hidden></form>
+  </main>
+
+  <div class="savebar" id="savebar">
+    <div class="savebar-inner">
+      <p id="save-status" role="status" aria-live="polite">No changes yet</p>
+      <button type="button" id="save" class="btn" disabled>Save changes</button>
+    </div>
+  </div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
