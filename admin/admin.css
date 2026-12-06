@@ -36,6 +36,12 @@ h1 { font-size: 2rem; margin: 2rem 0 .5rem; }
 .tips summary { cursor: pointer; font-weight: 600; }
 .tips ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .tips li { margin: .35rem 0; }
+#versions { margin-top: .75rem; }
+#versions .help { color: var(--ink-soft); font-size: .95rem; margin: .5rem 0; }
+.versions { list-style: none; padding: 0; margin: .5rem 0 0; }
+.version { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.version-by { color: var(--ink-soft); }
+.version-live { color: var(--ok); font-weight: 600; font-size: .9rem; }
 code { background: #EDF0E7; padding: .05rem .3rem; border-radius: 4px; font-size: .9em; word-break: break-word; }
 
 .notice { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin-top: 1.5rem; }
@@ -119,8 +125,19 @@ button { font: inherit; cursor: pointer; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   background: var(--lake); color: #fff; box-shadow: 0 -4px 20px rgb(0 0 0 / .15);
 }
-.savebar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
-.savebar p { margin: 0; }
+.savebar-inner { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; min-height: 4.5rem; padding-top: .6rem; padding-bottom: .6rem; }
+.savebar p { margin: 0; flex: 1; }
+.undo-tools { display: flex; gap: .4rem; }
+.btn-undo {
+  background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / .45); border-radius: 999px;
+  padding: .45rem .8rem; font-weight: 600; font-size: .95rem; white-space: nowrap;
+}
+.btn-undo[disabled] { opacity: .35; cursor: default; }
+@media (max-width: 560px) {
+  .savebar-inner { flex-wrap: wrap; }
+  .savebar p { order: -1; flex-basis: 100%; font-size: .95rem; }
+  .undo-tools { flex: 1; }
+}
 .savebar a { color: var(--gorse); }
 .savebar.dirty p { font-weight: 600; }
 .savebar.error { background: var(--danger); }

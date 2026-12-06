@@ -172,12 +172,84 @@ function setPath(obj, path, value) {
 }
 
 function markDirty() {
+  recordUndo();
+  afterChange();
+}
+
+// Called after any change to state.content (typing, undo, restoring a version).
+function afterChange() {
+  updateUndoButtons();
+  if (!state.saving && JSON.stringify(state.content) === state.publishedJson) {
+    // Back to exactly what's on the website: nothing to publish.
+    state.dirty = false;
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    draftDelete();
+    setStatus('No changes. The website is up to date.');
+    $('#save').disabled = true;
+    return;
+  }
   state.dirty = true;
   if (!state.saving) {
     setStatus('Saving your draft on this device…', 'dirty');
     $('#save').disabled = false;
   }
   scheduleDraftSave();
+}
+
+// ---------- undo / redo ----------
+// Snapshots of the whole content. A burst of typing (no pause over a second)
+// counts as one step, so Undo takes back a sentence rather than a letter.
+const undo = { past: [], future: [], base: null, burst: null };
+
+function resetUndo() {
+  clearTimeout(undo.burst);
+  Object.assign(undo, { past: [], future: [], base: JSON.stringify(state.content), burst: null });
+  updateUndoButtons();
+}
+
+function recordUndo() {
+  if (!undo.burst) {
+    undo.past.push(undo.base);
+    if (undo.past.length > 200) undo.past.shift();
+    undo.future = [];
+  }
+  clearTimeout(undo.burst);
+  undo.burst = setTimeout(settleUndo, 1000);
+}
+
+function settleUndo() {
+  clearTimeout(undo.burst);
+  undo.burst = null;
+  undo.base = JSON.stringify(state.content);
+}
+
+// Replace everything at once (e.g. an earlier version) as one undoable step.
+function replaceContent(content) {
+  settleUndo();
+  undo.past.push(undo.base);
+  undo.future = [];
+  state.content = content;
+  undo.base = JSON.stringify(content);
+  rebuildForm();
+  afterChange();
+}
+
+function stepUndo(back) {
+  settleUndo();
+  const from = back ? undo.past : undo.future;
+  const to = back ? undo.future : undo.past;
+  if (!from.length) return;
+  to.push(undo.base);
+  undo.base = from.pop();
+  state.content = JSON.parse(undo.base);
+  rebuildForm();
+  afterChange();
+}
+
+function updateUndoButtons() {
+  $('#undo').disabled = !undo.past.length;
+  $('#redo').disabled = !undo.future.length;
 }
 
 // ---------- drafts (kept on this device until published) ----------
@@ -588,12 +660,14 @@ async function load() {
   }
   state.content = live.content;
   state.sha = live.sha;
+  state.publishedJson = JSON.stringify(live.content);
 
   const draft = await draftGet();
   if (draft?.content && draft.baseSha === live.sha) {
     // Picking up where they left off: restore straight away.
     restoreDraft(draft, live.sha);
     buildForm();
+    resetUndo();
     showDraftStatus(draft.savedAt);
     $('#save').disabled = false;
     draftBanner(`<strong>Welcome back.</strong> Your unpublished changes from ${fmtWhen(draft.savedAt)} are here. Press <strong>Publish</strong> when you’re ready.`,
@@ -601,18 +675,34 @@ async function load() {
   } else if (draft?.content) {
     // The website changed since this draft began (e.g. Ricky edited it).
     buildForm();
+    resetUndo();
     draftBanner(`<strong>You have unpublished changes from ${fmtWhen(draft.savedAt)}</strong>, but the website has been updated since then. Keeping your changes will replace that update when you publish.`, [
-      ['Keep my changes', 'btn-small', () => { restoreDraft(draft, live.sha); buildForm(); showDraftStatus(draft.savedAt); $('#save').disabled = false; $('#draft-banner').hidden = true; }],
+      ['Keep my changes', 'btn-small', () => {
+        restoreDraft(draft, live.sha);
+        const restored = state.content;
+        state.content = JSON.parse(state.publishedJson);
+        replaceContent(restored);
+        $('#draft-banner').hidden = true;
+      }],
       ['Throw them away', 'btn-small danger', async () => { await draftDelete(); $('#draft-banner').hidden = true; }],
     ]);
   } else {
     buildForm();
+    resetUndo();
   }
 }
 
-function buildForm() {
+// Rebuild the form from state.content, keeping open sections and scroll position.
+function rebuildForm() {
+  const open = [...document.querySelectorAll('#editor > details.section')].map((d) => d.open);
+  const y = window.scrollY;
+  buildForm(open);
+  window.scrollTo(0, y);
+}
+
+function buildForm(open = []) {
   const form = $('#editor');
-  form.replaceChildren(...SECTIONS.map((s, i) => el('details', { className: 'section', open: i === 0 },
+  form.replaceChildren(...SECTIONS.map((s, i) => el('details', { className: 'section', open: open.length ? open[i] : i === 0 },
     el('summary', {}, el('div', {}, el('h2', { textContent: s.title }), el('p', { className: 'hint', textContent: s.hint }))),
     el('div', { className: 'section-body' }, s.fields.map((f) => renderField(state.content, f))))));
   form.onsubmit = (e) => e.preventDefault();
@@ -646,6 +736,7 @@ async function save() {
     for (const i of images) pendingFiles.delete(i.path);
     document.querySelectorAll('.photo-actions .badge, .field > .busy').forEach((n) => { n.textContent = ''; });
     $('#draft-banner').hidden = true;
+    state.publishedJson = sent;
     if (JSON.stringify(state.content) === sent) {
       state.dirty = false;
       clearTimeout(draftTimer);
@@ -691,8 +782,78 @@ window.addEventListener('beforeunload', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') writeDraft(); });
 window.addEventListener('pagehide', () => writeDraft());
+$('#undo').addEventListener('click', () => stepUndo(true));
+$('#redo').addEventListener('click', () => stepUndo(false));
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); writeDraft(); }
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key === 's') { e.preventDefault(); writeDraft(); return; }
+  // Inside a text box, Ctrl+Z is the browser's own undo for that box.
+  const inField = e.target.closest?.('input, textarea, select, [contenteditable]');
+  if (!mod || inField) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); stepUndo(true); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); stepUndo(false); }
 });
+
+// ---------- earlier versions ----------
+async function historyApi(query = '') {
+  let res;
+  try {
+    res = await fetch(`/api/admin/history${query}`, { credentials: 'same-origin', cache: 'no-store' });
+  } catch {
+    throw new Error('Couldn’t reach the website. Check your internet connection, or reload the page to sign in again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+
+async function loadVersions() {
+  const list = $('#versions-list');
+  list.textContent = 'Loading…';
+  try {
+    const { versions } = await historyApi();
+    list.replaceChildren(...versions.map((v, i) => {
+      const when = new Date(v.date).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const who = v.by.includes('@') ? v.by.split('@')[0] : v.by;
+      const row = el('li', { className: 'version' },
+        el('span', {}, el('strong', { textContent: when }), el('span', { className: 'version-by', textContent: ` · ${who}` })));
+      if (i === 0) {
+        row.append(el('span', { className: 'version-live', textContent: 'On the website now' }));
+      } else {
+        const b = el('button', { type: 'button', className: 'btn-small', textContent: 'Use this version' });
+        b.onclick = () => useVersion(v.sha, when, b);
+        row.append(b);
+      }
+      return row;
+    }));
+    if (!versions.length) list.textContent = 'No earlier versions yet.';
+  } catch (err) {
+    list.textContent = err.message;
+  }
+}
+
+async function useVersion(sha, when, button) {
+  if (!confirm(`Load the website as it was on ${when}?\n\nThis replaces what’s in the editor now. Nothing changes on the website until you press Publish, and you can press Undo to change your mind.`)) return;
+  button.disabled = true;
+  button.textContent = 'Loading…';
+  try {
+    const { content } = await historyApi(`?sha=${sha}`);
+    replaceContent(content);
+    $('#versions').open = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    draftBanner(state.dirty
+      ? `<strong>Loaded the version from ${when}.</strong> Check it below, then press <strong>Publish</strong> to put it back on the website.`
+      : `The version from ${when} is the same as the website now, so there’s nothing to change.`,
+    [['Undo this', 'btn-small', () => { stepUndo(true); $('#draft-banner').hidden = true; }]]);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Use this version';
+  }
+}
+
+$('#versions').addEventListener('toggle', () => { if ($('#versions').open) loadVersions(); });
 
 load();

@@ -29,10 +29,15 @@
           <li>To start a new paragraph, leave an empty line between them.</li>
           <li>To add a link, write it like this: <code>[Send us a message](#register)</code> or <code>[our Instagram](https://www.instagram.com/wearewildflow)</code>.</li>
           <li>Phone photos are fine. They’re resized for the website automatically.</li>
-          <li>Changed your mind before publishing? Use “Throw away my changes” when you come back, or just change things back.</li>
-          <li>Made a mistake after publishing? Change it back and publish again. Every published version is kept, so nothing is ever lost.</li>
+          <li>Changed something by mistake? Press <strong>Undo</strong> at the bottom of the screen. Press it again to go further back.</li>
+          <li>Published something you didn’t mean to? Open “Go back to an earlier version” below, pick one, then publish again. Every published version is kept, so nothing is ever lost.</li>
           <li>Drafts are kept in this browser only. To finish on another computer or phone, publish first.</li>
         </ul>
+      </details>
+      <details class="tips" id="versions">
+        <summary>Go back to an earlier version</summary>
+        <p class="help">Every time you publish, the website is saved as a version. Pick one to load it back into the editor. Nothing changes on the website until you press Publish.</p>
+        <ul id="versions-list" class="versions"></ul>
       </details>
     </section>
 
@@ -43,6 +48,10 @@
 
   <div class="savebar" id="savebar">
     <div class="savebar-inner">
+      <div class="undo-tools">
+        <button type="button" id="undo" class="btn-undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+        <button type="button" id="redo" class="btn-undo" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+      </div>
       <p id="save-status" role="status" aria-live="polite">Nothing to publish yet</p>
       <button type="button" id="save" class="btn" disabled>Publish</button>
     </div>
